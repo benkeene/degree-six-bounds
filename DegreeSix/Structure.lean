@@ -1,4 +1,9 @@
-import DegreeSix.Faces
+module
+
+public import DegreeSix.Faces
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

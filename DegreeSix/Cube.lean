@@ -1,4 +1,9 @@
-import DegreeSix.Rigidity
+module
+
+public import DegreeSix.Rigidity
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

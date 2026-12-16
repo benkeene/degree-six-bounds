@@ -14,14 +14,16 @@ def check():
     assert type(scale) is int and type(slope) is int
     assert (scale, slope) == (10000, 24304)
     src = Path(__file__).with_name("DegreeSix") / "Local.lean"
-    if src.exists():
-        rows = [
-            [int(w), int(t), json.loads(v)]
-            for w, t, v in re.findall(
-                r"⟨(\d+),(\d+),#(\[[^\]]+\])⟩", src.read_text(encoding="utf-8")
-            )
-        ]
-        assert rows == data["squares"], "Lean and JSON certificate rows differ"
+    # Lean stores each row as 64 little-endian base-32 digits biased by 8.
+    rows = []
+    for weight, tag, packed in re.findall(
+        r"⟨([0-9]+),([0-9]+),([0-9]+)⟩", src.read_text(encoding="utf-8")
+    ):
+        value = int(packed)
+        assert value < 32**64
+        entries = [((value >> (5 * j)) & 31) - 8 for j in range(64)]
+        rows.append([int(weight), int(tag), entries])
+    assert rows == data["squares"], "Lean and JSON certificate rows differ"
     # Coordinates 0..19 are the triples in lexicographic order.
     V = range(6)
     triples = list(combinations(V, 3))

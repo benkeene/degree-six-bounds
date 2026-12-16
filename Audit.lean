@@ -1,4 +1,8 @@
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
 
 -- The construction and the proofs conditional on the finite inequality.
 #print axioms DegreeSix.Lower.eighteen

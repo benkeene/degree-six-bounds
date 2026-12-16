@@ -1,4 +1,9 @@
-import DegreeSix.Polynomial
+module
+
+public import DegreeSix.Polynomial
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 
@@ -9,7 +14,7 @@ def LowDegree {I : Type} [Fintype I] (f : (I → Bool) → Bool) : Prop :=
     (bit (f x) : ℝ) = ∑ s, c s * ∏ i ∈ s, (bit (x i) : ℝ)
 
 /-- The blocks flipping x are pairwise disjoint. -/
-def DisjointBlocks {I : Type} (b : V → Set I) : Prop :=
+def DisjointBlocks {I : Type} (b : Fin 20 → Set I) : Prop :=
   ∀ i j, i ≠ j → Disjoint (b i) (b j)
 
 open scoped Classical in

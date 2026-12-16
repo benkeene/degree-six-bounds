@@ -1,4 +1,9 @@
-import DegreeSix.Structure
+module
+
+public import DegreeSix.Structure
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

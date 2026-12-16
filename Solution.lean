@@ -1,5 +1,9 @@
-import DegreeSix.Maximum
-import DegreeSix.CheckFast
+module
+
+public import DegreeSix.Maximum
+public import DegreeSix.CheckFast
+
+@[expose] public section
 
 /-!
 # Maximum sensitivity at real multilinear degree at most six

@@ -1,4 +1,9 @@
-import DegreeSix.Local
+module
+
+public import DegreeSix.Local
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

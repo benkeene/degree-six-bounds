@@ -1,4 +1,9 @@
-import DegreeSix.Relabel
+module
+
+public import DegreeSix.Relabel
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 abbrev Orders := Equiv.Perm V

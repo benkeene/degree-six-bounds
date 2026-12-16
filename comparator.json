@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DegreeSix.maximum_attained",
+    "DegreeSix.bounds",
+    "DegreeSix.eighteen_or_nineteen",
+    "DegreeSix.sensitivity_le_nineteen",
+    "DegreeSix.block_sensitivity_le_nineteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -16,6 +16,21 @@ coordinates and `B₆` as the supremum of all attainable counts.
 `maximum_attained` proves that this supremum is itself an attainable count.
 The upper bound also holds for pairwise disjoint sensitive blocks.
 
+## Statements of record
+
+[Challenge.lean](Challenge.lean) states the problem using only Mathlib
+imports. Each of its five theorem bodies is a deliberate placeholder.
+[Solution.lean](Solution.lean) proves the same statements independently.
+The [Comparator configuration](comparator.json) checks all five.
+
+| Theorem in `DegreeSix` | Meaning |
+| --- | --- |
+| `maximum_attained` | Some function and input realize the supremum. |
+| `bounds` | The maximum is at least 18 and at most 19. |
+| `eighteen_or_nineteen` | These are the only two possible integer values. |
+| `sensitivity_le_nineteen` | At each input, at most 19 individual flips change the output. |
+| `block_sensitivity_le_nineteen` | Of any twenty disjoint sets of coordinates, at least one can be flipped without changing the output. |
+
 ## Verify the result
 
 Use [elan](https://github.com/leanprover/elan) with the checked-in Lean
@@ -32,13 +47,14 @@ Allow several minutes for the finite computation on the first build.
 [Audit.lean](Audit.lean) prints the axioms used by each result.
 The final command replays declarations and retains their axioms.
 
-**Trust boundary.** The 18-bit construction and `maximum_of_check` use
-only `propext`, `Classical.choice`, and `Quot.sound`. The latter theorem
-takes the finite statement `∀ m < 2^20, good m` as a hypothesis.
-[CheckFast.lean](DegreeSix/CheckFast.lean) discharges it with one
-`native_decide` computation. The upper bound and the final disjunction
-therefore also trust Lean's native evaluation through
-`DegreeSix.fast_checked._native.native_decide.ax_1_1`.
+On Linux with Bubblewrap installed, run `lake comparator` to compare
+the standalone statements with the proof and replay the exported solution.
+
+The five results use only `propext`, `Classical.choice`, and `Quot.sound`.
+In particular, `maximum_of_check` isolates the finite premise
+`∀ m < 2^20, good m`. [CheckFast.lean](DegreeSix/CheckFast.lean) proves
+it by ordinary kernel reduction. The earlier version used native evaluation.
+The current proof removes that dependency.
 
 To check the integer certificate independently, run the following with
 Python 3.10 or later. Only the standard library is needed.
@@ -85,3 +101,43 @@ The construction is recorded in the
 The proof uses the integral Fourier approach discussed by
 [Eriksson](https://airr.science/papers/ARR-2026-783NR17VBE9XSVWM/versions/v1/)
 and a [flag algebra](https://doi.org/10.2178/jsl/1203350785) certificate.
+
+## How the finite check works
+
+A six-vertex triple system is a mask of twenty bits. Its key reads these
+bits in colexicographic order, starting with the most significant position
+of the key. Lean proves that each mask either has a relabeling with a
+strictly smaller key or has mean score above 300,000 over all 720 orders.
+
+- [Table.lean](DegreeSix/Table.lean) checks two tables of contributions
+  against the 30 integer rows. Each row packs 64 entries as base-32
+  digits with 8 added. The lowest digit holds the first entry. The tables
+  add a constant to each score contribution to allow natural arithmetic.
+- [Orders.lean](DegreeSix/Orders.lean) records how the orders move the
+  triples. [Validate.lean](DegreeSix/Validate.lean) checks the indices,
+  inverses, and ranks, proving the enumeration is bijective.
+  [Score.lean](DegreeSix/Score.lean) proves that the computed cost is
+  2,236,080,672 minus the original score.
+- [Tree.lean](DegreeSix/Tree.lean) branches on consecutive mask bits.
+  A prefix is discarded only if a specific permutation makes its largest
+  possible key smaller than the original prefix's smallest possible key.
+  [Coverage.lean](DegreeSix/Coverage.lean) proves that this test covers
+  every completion. At each remaining leaf the full score is checked.
+  [Cases.lean](DegreeSix/Cases.lean) contains the tree and the individual
+  kernel checks. The root has no fixed bits.
+
+The independent Python enumeration uses lexicographic triple order and
+marks complete orbits. Both checks cover all masks without assuming a
+symmetry of the Boolean function.
+
+## Provenance and scope
+
+The lower bound uses a known construction. The upper-bound argument was
+developed for this formalization. The result leaves two possible values and
+makes no claim about priority or an improved asymptotic exponent.
+
+Ben Keene directed the project. AI assistance contributed to the mathematics,
+Lean code, certificate, tests and exposition. Numerical optimization suggested
+the certificate rows. The Lean proof verifies their consequences using exact
+arithmetic. [formalization.yaml](formalization.yaml) records sources,
+automation and the scope of review. No independent peer review is claimed.

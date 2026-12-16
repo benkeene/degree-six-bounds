@@ -1,4 +1,9 @@
-import DegreeSix.Average
+module
+
+public import DegreeSix.Average
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

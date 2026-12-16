@@ -1,4 +1,9 @@
-import DegreeSix.Moments
+module
+
+public import DegreeSix.Moments
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

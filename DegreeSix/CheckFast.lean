@@ -1,13 +1,15 @@
-import DegreeSix.Fast
+module
+
+public import DegreeSix.Coverage
+public import DegreeSix.Cases
+
+@[expose] public section
+
 namespace DegreeSix
 
-set_option maxHeartbeats 0 in
-theorem fast_checked : ∀ i j : Fin 1024, fast (1024*i.val + j.val) = true := by native_decide
-
-theorem checked_good (m : ℕ) (hm : m < 2^20) : good m := by
-  have hh := fast_checked ⟨m/1024,by omega⟩ ⟨m%1024,by omega⟩
-  apply sound
-  change fast (1024*(m/1024) + m%1024) = true at hh
-  rwa [Nat.div_add_mod] at hh
+/-- Every labeling either has a strictly smaller relabeling or satisfies
+the required strict score inequality. The empty prefix covers all masks. -/
+theorem checked_good (m : ℕ) (hm : m < 2^20) : good m :=
+  walk_sound _ 0 0 allCases m hm (Nat.mod_one m)
 
 end DegreeSix

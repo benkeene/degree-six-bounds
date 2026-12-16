@@ -19,3 +19,6 @@ name = "Solution"
 
 [[lean_lib]]
 name = "DegreeSix"
+
+[[lean_lib]]
+name = "Challenge"

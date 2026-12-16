@@ -1,5 +1,10 @@
-import DegreeSix.Squares
-import Mathlib.Basic.Real.Basic
+module
+
+public import DegreeSix.Squares
+public import Mathlib.Basic.Real.Basic
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

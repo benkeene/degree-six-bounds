@@ -1,5 +1,10 @@
-import DegreeSix.Cube
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+module
+
+public import DegreeSix.Cube
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix
 

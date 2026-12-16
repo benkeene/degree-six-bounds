@@ -1,5 +1,10 @@
-import DegreeSix.Blocks
-import Mathlib.Data.Fintype.Prod
+module
+
+public import DegreeSix.Blocks
+public import Mathlib.Data.Fintype.Prod
+
+@[expose] public section
+
 open Finset
 namespace DegreeSix.Lower
 

@@ -1,6 +1,10 @@
-import DegreeSix.Lower
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Order.Lattice.Nat
+module
+
+public import DegreeSix.Lower
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Order.Lattice.Nat
+
+@[expose] public section
 
 /-!
 # The extremal sensitivity at degree six
