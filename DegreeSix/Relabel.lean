@@ -69,6 +69,15 @@ theorem congr_local {F G : Graph Six} (h : Agree F G) (p : Order6) :
     h _ _ _ (p.injective.ne a) (p.injective.ne b) (p.injective.ne c)
   simp (disch := decide) only [key,score,excess,root,linkCode,e,and_self]
 
+/-- The two ways to restrict a graph agree before forming any sums. -/
+theorem pull_comp {α : Type} (G : Graph α) (f : Six → α) (p : Order6) :
+    pull (pull G f) p = pull G (f ∘ p) := rfl
+
+theorem pull_one (G : Graph Six) : pull G (1 : Order6) = G := rfl
+
+theorem pull_mul {α : Type} (G : Graph α) (f : Six → α) (q p : Order6) :
+    pull (pull G (f ∘ q)) p = pull (pull G f) (Equiv.mulLeft q p) := rfl
+
 theorem orbit_bound (hc : ∀ m < 2^20, good m) (W : Spectrum) (f : Six → V) :
     720 * 300000 < ∑ p : Order6, score (pull (pull (triples W) f) p) := by
   obtain ⟨q,_,hmin⟩ := exists_min_image univ
@@ -77,11 +86,18 @@ theorem orbit_bound (hc : ∀ m < 2^20, good m) (W : Spectrum) (f : Six → V) :
   rcases hc m hm with ⟨p,hp⟩|hp
   · have ha := (congr_local h p).1
     have hb := (congr_local h 1).1
+    rw [pull_one,pull_one] at hb
     have he : key (pull (graph m) p) < key (graph m) := hp
-    rw [← ha] at he
-    change key (pull (triples W) (f ∘ q)) = key (graph m) at hb
-    rw [← hb] at he
+    rw [← ha,← hb,pull_comp] at he
+    have e : (f ∘ q) ∘ p = f ∘ (q*p : Order6) := rfl
+    rw [e] at he
     exact absurd he (not_lt_of_ge (hmin (q*p) (mem_univ _)))
-  · rw [← Equiv.sum_comp (Equiv.mulLeft q) (fun p => score (pull (pull (triples W) f) p))]
-    exact lt_of_lt_of_eq hp (sum_congr rfl fun p _ => (congr_local h p).2.symm)
+  · have e (p : Order6) :
+        score (pull (graph m) p) =
+          score (pull (pull (triples W) f) (Equiv.mulLeft q p)) :=
+      (congr_local h p).2.symm.trans (congrArg score (pull_mul (triples W) f q p))
+    have hsum := Fintype.sum_equiv (Equiv.mulLeft q)
+      (fun p => score (pull (graph m) p))
+      (fun p => score (pull (pull (triples W) f) p)) e
+    exact lt_of_lt_of_eq hp hsum
 end DegreeSix
