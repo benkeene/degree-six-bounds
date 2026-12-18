@@ -1,18 +1,18 @@
 version: "v0.4"
 project:
-  name: "Maximum sensitivity of Boolean functions of degree at most six"
+  name: "Boolean functions of real degree at most six have block sensitivity at most 19"
   description: >-
-    Over Boolean functions on arbitrary finite cubes of real multilinear
-    degree at most six, the maximum sensitivity is attained and equals
-    either 18 or 19. A composition of three cubic functions witnesses 18.
-    The upper bound also applies to block sensitivity. The proof reduces
-    twenty disjoint sensitive blocks to incompatible counts in a triple
-    system and checks an integer certificate on six vertices.
+    For every Boolean function of real multilinear degree at most six on
+    any finite cube, at most 19 pairwise disjoint blocks of coordinates
+    can each change the output when flipped at the same input. Taking
+    singleton blocks gives the same bound on ordinary sensitivity. The
+    proof reduces a hypothetical family of twenty sensitive blocks to a
+    triple system on twenty vertices. Integral Fourier estimates force
+    two counting bounds that a kernel-checked certificate on six vertices
+    shows to be incompatible.
   authors: ["Ben Keene"]
   responsible_maintainers: ["Ben Keene"]
   license: "Apache-2.0"
-repository:
-  role: substantive-development
 classification:
   arxiv: ["cs.CC", "math.CO"]
   msc2020: ["68Q17", "05D05"]
@@ -21,41 +21,50 @@ sources:
     type: original-proof
     relationship: other
     note: >-
-      The upper-bound argument was developed for this formalization.
-      This describes the origin of the proof without asserting priority.
+      The argument excluding twenty sensitive blocks was developed and
+      first presented in this Lean formalization. Its distinctive step
+      is the contradiction between the forced triple counts and a finite
+      sum-of-squares inequality. No claim of priority is made.
   - title: "The degree–sensitivity exponent"
-    type: "Optimization Constants in Mathematics, problem 37a"
     location: "https://teorth.github.io/optimizationproblems/constants/37a.html"
     relationship: background
     note: >-
-      Source of the explicit Kushilevitz cubic and the three-bit
-      not-all-equal polynomial used for the known lower bound.
+      Problem 37a gives the fixed-degree context and the polynomials for
+      the known construction attaining 18. That construction is outside
+      the statements and proofs of this upper bound.
   - title: "The 2^d-Granular Parseval Theorem, Sparse (d+1)-Node Lagrange-Farkas Duality, and Block-Sensitivity Bounds Below (1/2)d^2 for Degree-d Boolean Functions"
-    authors: ["Lluís Eriksson"]
-    type: working paper
+    authors: ["Lluis Eriksson"]
+    type: paper
     id: "ARR-2026-783NR17VBE9XSVWM v1"
     location: "https://airr.science/papers/ARR-2026-783NR17VBE9XSVWM/versions/v1/"
     relationship: background
-    note: "The argument builds on the integral Fourier and Parseval method."
+    note: >-
+      Table 1 of this working paper gives the degree-six block sensitivity
+      bound of 20. Its integral Fourier and Parseval method informs the
+      counting argument. The present proof treats the remaining case of
+      twenty blocks by constraining the arrangement of triples.
   - title: "Flag algebras"
     authors: ["Alexander A. Razborov"]
-    type: article
+    type: paper
     location: "https://doi.org/10.2178/jsl/1203350785"
     relationship: background
     note: "Methodological background for the finite sum-of-squares argument."
 related_formalizations:
-  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-26-000003"
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-26-000003&version=1"
     relationship: independent
     note: >-
-      Wei's DegreeSensitivity includes the related degree-six upper bound
-      of 20. This development does not import that formalization.
+      In DegreeSensitivity, Wei proves maxSensitivity_le_twenty_of_deg_le_six
+      at commit f7a8c3809d42ae46e320923751cfc1deb499f9f9. The pointwise
+      corollary here lowers that upper bound from 20 to 19. This development
+      imports no code from Wei's formalization.
 status:
   scope: >-
-    Five theorems concern attainment of the maximum, its bounds and
-    two possible values, the pointwise bound and the disjoint-block bound.
-    The exact maximum is not determined here. No asymptotic separation
-    is claimed. Challenge contains five intentional statement placeholders.
-    The proof counts below exclude those placeholders.
+    The two compared theorems give the disjoint-block bound and its
+    single-coordinate corollary. Neither uses a lower-bound construction.
+    Whether 19 is attainable remains unresolved here. The results concern
+    fixed degree and leave the asymptotic degree–sensitivity exponent
+    unchanged. The proof counts exclude the two deliberate placeholders
+    in Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -75,8 +84,8 @@ automation:
         spend_usd: "not tracked"
         hardware: "local computer and hosted model"
       prompting_notes: >-
-        Formalize the fixed-degree bounds, isolate the proof, and replace
-        the native computation with a kernel-checked certificate.
+        Formalize the fixed-degree bounds, replace the native computation
+        with a kernel-checked certificate and isolate the upper bound.
   spend_usd: "not tracked"
   notes: >-
     Ben Keene directed the project and maintains the development. AI agents
@@ -85,8 +94,7 @@ automation:
     development were not separately recorded in the proof snapshot.
 fidelity:
   divergences: >-
-    The known lower-bound construction is checked directly. The upper
-    bound uses a finite strict inequality sufficient for the contradiction.
+    Lean proves the strict score inequality needed for the contradiction.
     The exact numerical minimum reported by Python is not a theorem of record.
 review:
   status: self-assessed
@@ -98,29 +106,14 @@ review:
 alignment:
   namespace: DegreeSix
   statements:
-    - source: "Attainment of the supremum over functions and inputs"
-      lean: DegreeSix.maximum_attained
-      module: Solution
-      status: proved
-      note: "The supremum belongs to the set and bounds it above."
-    - source: "Lower and upper bounds"
-      lean: DegreeSix.bounds
-      module: Solution
-      status: proved
-      note: "18 ≤ B₆ ≤ 19."
-    - source: "Maximum sensitivity at degree six"
-      lean: DegreeSix.eighteen_or_nineteen
-      module: Solution
-      status: proved
-      note: "The integer maximum is 18 or 19."
-    - source: "Pointwise upper bound"
-      lean: DegreeSix.sensitivity_le_nineteen
-      module: Solution
-      status: proved
-      note: "At most 19 single-coordinate flips change the output at any input."
     - source: "Block sensitivity upper bound"
       lean: DegreeSix.block_sensitivity_le_nineteen
       module: Solution
       status: proved
       note: "One of any twenty pairwise disjoint blocks preserves the output."
+    - source: "Pointwise upper bound"
+      lean: DegreeSix.sensitivity_le_nineteen
+      module: Solution
+      status: proved
+      note: "At most 19 single-coordinate flips change the output at any input."
 acknowledgements: "Lean, Mathlib and the authors of the cited background work."

@@ -1,35 +1,48 @@
-# Maximum sensitivity at degree six
+# Block sensitivity at degree six
 
-For a Boolean function on a finite cube, count the coordinates whose individual
-flips change the output at a given input. Let **B₆** be the largest such count
-over all inputs, all finite dimensions, and all Boolean functions of real
-multilinear degree at most six.
+**Every Boolean function of real multilinear degree at most six has block
+sensitivity at most 19.** This holds in every finite dimension, with no
+symmetry assumption on the function.
 
-[Solution.lean](Solution.lean) proves
+Fix an input. A block is a set of coordinates whose bits we flip together.
+It is sensitive if that flip changes the output. Block sensitivity at the
+input is the largest number of pairwise disjoint sensitive blocks, each
+tested from the same input. Ordinary sensitivity counts sensitive singleton
+blocks, so it too is at most 19.
 
-```lean
-theorem eighteen_or_nineteen : B₆ = 18 ∨ B₆ = 19
-```
+## What the bound improves
 
-[Maximum.lean](DegreeSix/Maximum.lean) defines `sensitivityAt` by counting
-coordinates and `B₆` as the supremum of all attainable counts.
-`maximum_attained` proves that this supremum is itself an attainable count.
-The upper bound also holds for pairwise disjoint sensitive blocks.
+[Wei's Lean formalization](https://github.com/exusiaiwei/degree-sensitivity-lean/blob/f7a8c3809d42ae46e320923751cfc1deb499f9f9/Solution.lean)
+proves an upper bound of 20 for ordinary sensitivity at degree six.
+[Eriksson's working paper, Table 1](https://airr.science/papers/ARR-2026-783NR17VBE9XSVWM/versions/v1/ARR-2026-783NR17VBE9XSVWM-v1.pdf#page=8)
+gives 20 for block sensitivity by excluding 21 blocks. The argument here
+excludes **twenty**. The key is to control how often the triples where a
+normalized function vanishes occur together inside four-element sets.
+
+For context, the known construction attaining 18 composes the three-bit
+not-all-equal function with three disjoint copies of the Kushilevitz cubic.
+[Problem 37a](https://teorth.github.io/optimizationproblems/constants/37a.html)
+gives both polynomials. An [earlier revision of this development](https://github.com/benkeene/degree-six-bounds/tree/dfe0a7785035a5ea03c91f91ca21cd1aecaa96fa)
+included that construction alongside the upper bound. This version isolates
+the upper bound, whose proof is independent of the construction. Whether
+sensitivity 19 is attainable remains open in this work.
 
 ## Statements of record
 
 [Challenge.lean](Challenge.lean) states the problem using only Mathlib
-imports. Each of its five theorem bodies is a deliberate placeholder.
+imports. Both theorem bodies are deliberate placeholders.
 [Solution.lean](Solution.lean) proves the same statements independently.
-The [Comparator configuration](comparator.json) checks all five.
+The [Comparator configuration](comparator.json) checks both.
 
 | Theorem in `DegreeSix` | Meaning |
 | --- | --- |
-| `maximum_attained` | Some function and input realize the supremum. |
-| `bounds` | The maximum is at least 18 and at most 19. |
-| `eighteen_or_nineteen` | These are the only two possible integer values. |
-| `sensitivity_le_nineteen` | At each input, at most 19 individual flips change the output. |
 | `block_sensitivity_le_nineteen` | Of any twenty disjoint sets of coordinates, at least one can be flipped without changing the output. |
+| `sensitivity_le_nineteen` | At each input, at most 19 individual flips change the output. |
+
+The block formulation permits empty sets. Flipping an empty set always
+preserves the output, so a counterexample would require twenty nonempty
+blocks. [Sensitivity.lean](DegreeSix/Sensitivity.lean) obtains the corollary
+by selecting twenty distinct sensitive coordinates if the bound fails.
 
 ## Verify the result
 
@@ -38,7 +51,7 @@ toolchain and Lake manifest. Run these commands from the repository root.
 
 ```sh
 lake exe cache get
-lake build
+lake build Solution Challenge
 lake env lean Audit.lean
 lake env leanchecker -v DegreeSix Solution
 ```
@@ -50,11 +63,10 @@ The final command replays declarations and retains their axioms.
 On Linux with Bubblewrap installed, run `lake comparator` to compare
 the standalone statements with the proof and replay the exported solution.
 
-The five results use only `propext`, `Classical.choice`, and `Quot.sound`.
-In particular, `maximum_of_check` isolates the finite premise
-`∀ m < 2^20, good m`. [CheckFast.lean](DegreeSix/CheckFast.lean) proves
-it by ordinary kernel reduction. The earlier version used native evaluation.
-The current proof removes that dependency.
+Both results use only `propext`, `Classical.choice`, and `Quot.sound`.
+The proofs of `block_bound` and `sensitivity_bound` take the finite premise
+`∀ m < 2^20, good m` explicitly. [CheckFast.lean](DegreeSix/CheckFast.lean)
+proves it by ordinary kernel reduction.
 
 To check the integer certificate independently, run the following with
 Python 3.10 or later. Only the standard library is needed.
@@ -73,34 +85,29 @@ orbit. This cross-check leaves the Lean axiom report unchanged.
 
 ## Read the proof
 
-1. **Attain 18.** [Lower.lean](DegreeSix/Lower.lean) applies three-input
-   not-all-equal to three disjoint copies of Kushilevitz's six-bit cubic.
-   The outer polynomial is quadratic, so the composition has degree at most
-   six. Each of the 18 individual flips at zero changes the output.
-2. **Reduce to twenty variables.** [Blocks.lean](DegreeSix/Blocks.lean)
+1. **Reduce to twenty variables.** [Blocks.lean](DegreeSix/Blocks.lean)
    assigns one variable to each of twenty disjoint sensitive blocks.
    Every original bit becomes a constant, a variable, or its complement.
    This preserves the degree bound. After possibly complementing the
    output, the new function is zero at the empty set and one on singletons.
-3. **Count triples.** [Polynomial.lean](DegreeSix/Polynomial.lean) passes to
-   integral Walsh coefficients. For the triples where the function is zero,
-   let $e$ count the triples and let $h(Q)$ count those inside a four-set $Q$.
+2. **Count triples.** [Polynomial.lean](DegreeSix/Polynomial.lean) passes to
+   integral Walsh coefficients for the scaled function $32-64f$.
+   Using Parseval's identity and integrality,
+   [Structure.lean](DegreeSix/Structure.lean) forces the odd levels to
+   vanish and the normalized function to equal one on pairs.
+   Let $e$ count the triples where the function is zero and let $h(Q)$
+   count those contained in a four-element set $Q$.
    [Reduction.lean](DegreeSix/Reduction.lean) proves both
    $e \ge 408$ and $D = \sum_{|Q|=4} \max(0,h(Q)-2) \le 30$.
-4. **Obtain the contradiction.** [Local.lean](DegreeSix/Local.lean) gives
+3. **Obtain the contradiction.** [Local.lean](DegreeSix/Local.lean) gives
    an integer score on six vertices. There are twenty possible triples,
    hence $2^{20}$ labelled triple systems. [Relabel.lean](DegreeSix/Relabel.lean)
    transfers the checked inequality from a minimum-key labeling to every
    labeling. [Average.lean](DegreeSix/Average.lean) and
    [Squares.lean](DegreeSix/Squares.lean) average over ordered samples
    and prove that the square terms have nonnegative average. This forces
-   $10{,}000D + 24{,}304(408-e) > 300{,}000$, impossible under the two bounds.
-
-The construction is recorded in the
-[degree–sensitivity table](https://teorth.github.io/optimizationproblems/constants/37a.html).
-The proof uses the integral Fourier approach discussed by
-[Eriksson](https://airr.science/papers/ARR-2026-783NR17VBE9XSVWM/versions/v1/)
-and a [flag algebra](https://doi.org/10.2178/jsl/1203350785) certificate.
+   $10{,}000D + 24{,}304(408-e) > 300{,}000$. The bounds in step 2 make
+   the left side at most $300{,}000$.
 
 ## How the finite check works
 
@@ -132,12 +139,15 @@ symmetry of the Boolean function.
 
 ## Provenance and scope
 
-The lower bound uses a known construction. The upper-bound argument was
-developed for this formalization. The result leaves two possible values and
-makes no claim about priority or an improved asymptotic exponent.
+The argument excluding twenty blocks was developed for this formalization.
+It draws on the integral Fourier approach discussed by Eriksson and on
+[Razborov's flag algebra method](https://doi.org/10.2178/jsl/1203350785).
+The result concerns fixed degree. We claim neither priority nor an
+improvement to the asymptotic degree–sensitivity exponent.
 
 Ben Keene directed the project. AI assistance contributed to the mathematics,
 Lean code, certificate, tests and exposition. Numerical optimization suggested
 the certificate rows. The Lean proof verifies their consequences using exact
 arithmetic. [formalization.yaml](formalization.yaml) records sources,
 automation and the scope of review. No independent peer review is claimed.
+The repository is licensed under [Apache-2.0](LICENSE).
