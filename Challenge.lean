@@ -3,6 +3,8 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Powerset
+-- Match the partial order instance used to elaborate Disjoint in DegreeSix.Blocks.
+public import Mathlib.Order.Lattice.Nat
 
 @[expose] public section
 
