@@ -1,5 +1,7 @@
 # Block sensitivity at degree six
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-19-000247.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000247)
+
 **Every Boolean function of real multilinear degree at most six has block
 sensitivity at most 19.** This holds in every finite dimension, with no
 symmetry assumption on the function.
@@ -38,6 +40,11 @@ The [Comparator configuration](comparator.json) checks both.
 | --- | --- |
 | `block_sensitivity_le_nineteen` | Of any twenty disjoint sets of coordinates, at least one can be flipped without changing the output. |
 | `sensitivity_le_nineteen` | At each input, at most 19 individual flips change the output. |
+
+Palomar registered both theorems on December 19, 2026 as
+[PALOMAR-2026-12-19-000247, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000247&version=1).
+[Verification run 50307293491](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/50307293491)
+checked [commit `423bb13`](https://github.com/benkeene/degree-six-bounds/tree/423bb13c6a525cb9a520263544f77daddb803881).
 
 The block formulation permits empty sets. Flipping an empty set always
 preserves the output, so a counterexample would require twenty nonempty
@@ -149,5 +156,6 @@ Ben Keene directed the project. AI assistance contributed to the mathematics,
 Lean code, certificate, tests and exposition. Numerical optimization suggested
 the certificate rows. The Lean proof verifies their consequences using exact
 arithmetic. [formalization.yaml](formalization.yaml) records sources,
-automation and the scope of review. No independent peer review is claimed.
+automation and the scope of review. Palomar's automated editorial review
+reported no issues. No independent peer review is claimed.
 The repository is licensed under [Apache-2.0](LICENSE).
