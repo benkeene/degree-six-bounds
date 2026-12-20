@@ -16,6 +16,8 @@ coordinates and `B₆` as the supremum of all attainable counts.
 `maximum_attained` proves that this supremum is itself an attainable count.
 The upper bound also holds for pairwise disjoint sensitive blocks.
 
+[Cite the upper bounds](#palomar-entry-and-citation)
+
 ## Statements of record
 
 [Challenge.lean](Challenge.lean) states the problem using only Mathlib
@@ -30,6 +32,34 @@ The [Comparator configuration](comparator.json) checks all five.
 | `eighteen_or_nineteen` | These are the only two possible integer values. |
 | `sensitivity_le_nineteen` | At each input, at most 19 individual flips change the output. |
 | `block_sensitivity_le_nineteen` | Of any twenty disjoint sets of coordinates, at least one can be flipped without changing the output. |
+
+## Palomar entry and citation
+
+For the upper bounds on block sensitivity and ordinary sensitivity, cite
+[PALOMAR-2026-12-19-000247, version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000247&version=1).
+The [`palomar/upper-bound` branch](https://github.com/benkeene/degree-six-bounds/tree/palomar/upper-bound)
+contains the registered proofs. The three theorems about `B₆` on `main`
+fall outside the registration.
+
+Palomar registered [commit `423bb13c6a525cb9a520263544f77daddb803881`](https://github.com/benkeene/degree-six-bounds/tree/423bb13c6a525cb9a520263544f77daddb803881)
+on December 19, 2026. [PalomarArchive](https://github.com/PalomarArchive/benkeene--degree-six-bounds--52409eac8298/tree/palomar/PALOMAR-2026-12-19-000247-v1/423bb13c6a525cb9a520263544f77daddb803881)
+preserves a copy of that commit.
+
+[Verification run 50307293491](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/50307293491)
+used Comparator to check `DegreeSix.block_sensitivity_le_nineteen` and
+`DegreeSix.sensitivity_le_nineteen`. The `con-ron` and `nanoda` kernels
+replayed both proofs with only `propext`, `Classical.choice`, and `Quot.sound`.
+Palomar's automated review (`codex:gpt-6.2-sol`) reported no issues.
+
+```bibtex
+@misc{palomar-2026-12-19-000247-v1,
+  author = {{Ben Keene}},
+  title = {{Boolean functions of real degree at most six have block sensitivity at most 19}},
+  year = {2026},
+  howpublished = {Palomar, PALOMAR-2026-12-19-000247 v1},
+  url = {https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000247&version=1},
+}
+```
 
 ## Verify the result
 
